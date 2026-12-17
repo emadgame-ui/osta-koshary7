@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>أسطى كشري! — محاكي عربة الكشري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <div id="shopShell" class="shop-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" data-i18n="brandBadge">شارع القاهرة</span>
+        <h1 data-i18n="brandTitle">أسطى كشري!</h1>
+        <span id="saveStatusChip" class="save-chip" data-i18n="autoSavedBadge">حفظ تلقائي ✓</span>
+      </div>
+      <div class="top-controls">
+        <span id="hudSummaryChip" class="summary-chip">اليوم 1 • الهدف: 0/110 ج.م</span>
+        <button id="sideShopToggleBtn" class="ui-btn upgrade-toggle-btn" type="button">
+          <span data-i18n="sidePanelBtn">التطويرات</span>
+          <span id="affordableCountBadge" class="badge-dot" hidden>0</span>
+        </button>
+        <button id="deviceModeBtn" class="ui-btn device-btn" type="button" title="Switch Device Mode">💻 لابتوب</button>
+        <button id="fullscreenBtn" class="ui-btn fs-btn" type="button" title="Toggle Fullscreen">⛶ ملء الشاشة</button>
+        <button id="langBtn" class="ui-btn lang-btn" type="button" data-i18n="langToggleBtn">English</button>
+        <button id="muteBtn" class="ui-btn" type="button" title="Toggle Sound (M)">الصوت: يعمل</button>
+        <button id="pauseBtn" class="ui-btn" type="button" data-i18n="pauseBtn" title="Pause (P / Esc)">إيقاف مؤقت</button>
+      </div>
+    </header>
+
+    <!-- Main Play Area: Canvas Stage + Collapsible Side Upgrades Panel -->
+    <div class="play-layout">
+      <main class="stage-wrapper">
+        <canvas id="gameCanvas" width="1024" height="600" aria-label="Koshary Shop Simulator Canvas"></canvas>
+
+        <!-- START OVERLAY -->
+        <section id="startOverlay" class="overlay active" aria-modal="true">
+          <div class="card hero-card">
+            <div class="card-tag" data-i18n="startTag">لعبة مطعم شارع</div>
+            <h2 data-i18n="startTitle">أسطى كشري!</h2>
+            <p class="subtitle" data-i18n="startDesc">
+              قف خلف أشهر عربة كشري في القاهرة! اغرف الأرز والعدس والمكرونة والحمص، واسكب الصلصة والدقة، وأضف الشطة
+              والتقلية المقرمشة!
+            </p>
+
+            <div class="how-to-grid">
+              <div class="how-item">
+                <strong data-i18n="how1Title">1. اسحب طبقاً</strong>
+                <span data-i18n="how1Desc">اضغط على رصة الأطباق الفارغة أو اسحب طبقاً لمكان التحضير.</span>
+              </div>
+              <div class="how-item">
+                <strong data-i18n="how2Title">2. جهّز الطلب</strong>
+                <span data-i18n="how2Desc">اضغط على القدور على العربة لتطابق طلب الزبون في الفقاعة!</span>
+              </div>
+              <div class="how-item">
+                <strong data-i18n="how3Title">3. قدّم بسرعة!</strong>
+                <span data-i18n="how3Desc">اضغط على الزبون (أو اسحب الطبق إليه) لكسب النقود والبقشيش.</span>
+              </div>
+              <div class="how-item">
+                <strong data-i18n="how4Title">4. طوّر عربتك</strong>
+                <span data-i18n="how4Desc">حقق الهدف اليومي لفتح الصب السريع ومكان تحضير إضافي.</span>
+              </div>
+            </div>
+
+            <div class="device-picker-box">
+              <span class="device-picker-label" data-i18n="chooseDeviceLabel">اختر وضع الجهاز:</span>
+              <div id="devicePickerStart" class="device-picker-row">
+                <button type="button" class="device-pill" data-device-choice="laptop" data-i18n="deviceLaptop">💻 لابتوب</button>
+                <button type="button" class="device-pill" data-device-choice="tablet" data-i18n="deviceTablet">📱 آيباد</button>
+                <button type="button" class="device-pill" data-device-choice="mobile" data-i18n="deviceMobile">📲 موبايل</button>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="startBtn" class="primary-btn" type="button" data-i18n="startBtn">افتح العربة!</button>
+              <button id="startLangBtn" class="secondary-btn" type="button" data-i18n="langToggleBtn">English</button>
+              <button id="startResetBtn" class="danger-btn" type="button" data-i18n="resetBtn" hidden>إعادة ضبط
+                التقدم</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="pauseOverlay" class="overlay" aria-modal="true">
+          <div class="card">
+            <div class="card-tag" data-i18n="pauseTag">استراحة شاي</div>
+            <h2 data-i18n="pauseTitle">الوردية متوقفة</h2>
+            <p class="subtitle" data-i18n="pauseDesc">لا تدع الصلصة تبرد — الزبائن الجائعون في انتظارك!</p>
+            <div class="card-actions">
+              <button id="resumeBtn" class="primary-btn" type="button" data-i18n="resumeBtn">استئناف العمل</button>
+              <button id="restartPauseBtn" class="danger-btn" type="button" data-i18n="resetBtn">إعادة ضبط
+                التقدم</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DAY COMPLETE OVERLAY (endless shop — no game over!) -->
+        <section id="dayCompleteOverlay" class="overlay" aria-modal="true">
+          <div class="card">
+            <div class="card-tag mint-tag" data-i18n="dayTag">نهاية الوردية!</div>
+            <h2 id="dayCompleteTitle">انتهى اليوم 1!</h2>
+            <p id="dayCompleteSubtitle" class="subtitle"></p>
+            <div class="stats-row">
+              <div class="stat-pill">
+                <span class="stat-label" data-i18n="dayEarnedLabel">أرباح اليوم</span>
+                <strong id="dayEarnedVal">0 ج.م</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label" data-i18n="dayBowlsLabel">أطباق مقدمة</span>
+                <strong id="dayBowlsVal">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label" data-i18n="dayWalletLabel">المحفظة</span>
+                <strong id="dayWalletVal">0 ج.م</strong>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button id="quickNextDayBtn" class="primary-btn" type="button" data-i18n="quickNextDayBtn">اليوم التالي
+                ←</button>
+              <button id="openShopBtn" class="secondary-btn" type="button" data-i18n="openShopBtn">متجر
+                التطويرات</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- END-OF-DAY UPGRADE SHOP OVERLAY (optional full view) -->
+        <section id="shopOverlay" class="overlay" aria-modal="true">
+          <div class="card shop-card">
+            <div class="shop-header">
+              <div>
+                <div class="card-tag" data-i18n="shopTag">تطويرات العربة</div>
+                <h2 data-i18n="shopTitle">متجر تطويرات الكشري</h2>
+              </div>
+              <div class="wallet-badge">
+                <span data-i18n="shopWalletPrefix">المحفظة:</span> <strong id="shopWallet">0 ج.م</strong>
+              </div>
+            </div>
+            <div id="shopGrid" class="shop-grid"></div>
+            <div class="card-actions">
+              <button id="nextDayBtn" class="primary-btn" type="button" data-i18n="nextDayBtn">ابدأ اليوم التالي
+                ←</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- COLLAPSIBLE SIDE UPGRADES PANEL (never overlaps Canvas) -->
+      <aside id="sideUpgradesPanel" class="side-panel collapsed" aria-label="Live Upgrades & Helpers">
+        <div class="side-panel-header">
+          <div>
+            <h3 data-i18n="sidePanelTitle">تطويرات ومساعدين</h3>
+            <div class="side-wallet">
+              <span data-i18n="shopWalletPrefix">المحفظة:</span>
+              <strong id="sideShopWallet">0 ج.م</strong>
+            </div>
+          </div>
+          <button id="sideShopCloseBtn" class="ui-btn close-btn" type="button" data-i18n="sidePanelClose">إغلاق</button>
+        </div>
+
+        <div id="sideShopList" class="side-shop-list"></div>
+
+        <div class="side-panel-footer">
+          <button id="sideResetBtn" class="danger-btn small-btn" type="button" data-i18n="resetBtn">إعادة ضبط
+            التقدم</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Controls Strip -->
+    <footer class="bottom-bar">
+      <span data-i18n-html="ctrlBowl"><strong>اضغط/اسحب الطبق</strong> ← مكان التحضير</span>
+      <span data-i18n-html="ctrlPots"><strong>اضغط القدور</strong> ← إضافة المكونات</span>
+      <span data-i18n-html="ctrlServe"><strong>اضغط الزبون</strong> ← تقديم الطلب</span>
+      <span data-i18n-html="ctrlTrash"><strong>اضغط السلة</strong> ← التخلص من الخطأ</span>
+      <span data-i18n-html="ctrlKeys"><strong>أرقام 1–7</strong> للمكونات • <strong>مسافة</strong> لطبق</span>
+    </footer>
+  </div>
+
+  <!-- Relative modular scripts (ready for file:// or any static HTTPS host) -->
+  <script defer src="./js/i18n.js"></script>
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/particles.js"></script>
+  <script defer src="./js/counter.js"></script>
+  <script defer src="./js/customers.js"></script>
+  <script defer src="./js/helpers.js"></script>
+  <script defer src="./js/shop.js"></script>
+  <script defer src="./js/game.js"></script>
+</body>
+
+</html>
